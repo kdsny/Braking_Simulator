@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics Braking Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="panel hero">
+      <div class="title-wrap">
+        <div class="app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6 4h12l2 3v13H4V7l2-3z" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="8.5" cy="16.5" r="1.8" fill="currentColor"/>
+            <circle cx="15.5" cy="16.5" r="1.8" fill="currentColor"/>
+            <path d="M8 10h8M12 10v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Physics Braking Simulator</h1>
+          <p>Master reaction time and stopping physics. Stop in the good zone when red appears.</p>
+        </div>
+        <button id="showHowToPlayBtn" class="explain-btn" type="button" style="margin-left: auto;">How to Play</button>
+      </div>
+    </section>
+
+    <section class="controls-grid">
+      <article class="panel control-card">
+        <header>
+          <span class="icon speed-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 14a8 8 0 1 1 16 0" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 12l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="14" r="1.5" fill="currentColor"/>
+            </svg>
+          </span>
+          <h2>Initial Speed</h2>
+        </header>
+        <input id="speed" type="range" min="20" max="100" value="60" step="1">
+        <div class="metrics">
+          <span><strong id="speedKmh">60</strong> km/h</span>
+          <span><strong id="speedMs">16.7</strong> m/s</span>
+        </div>
+      </article>
+
+      <article class="panel control-card">
+        <header>
+          <span class="icon mass-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M9 5h6l1.2 3H7.8L9 5z" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="5" y="8" width="14" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <h2>Car Mass</h2>
+        </header>
+        <input id="mass" type="range" min="700" max="3000" value="1500" step="50">
+        <div class="metrics">
+          <span>Weight</span>
+          <span><strong id="massKg">1500</strong> kg</span>
+        </div>
+      </article>
+
+      <article class="panel control-card">
+        <header>
+          <span class="icon decel-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 8h9m0 0-2.5-2.5M12 8 9.5 10.5M3 16h13m0 0-2.5-2.5M16 16l-2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h2>Braking Deceleration</h2>
+        </header>
+        <input id="decel" type="range" min="3" max="12" value="8" step="0.1">
+        <div class="metrics">
+          <span>Brake force profile</span>
+          <span><strong id="decelValue">8.0</strong> m/s²</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel simulation-card">
+      <div class="sim-top">
+        <div class="traffic-light-wrap">
+          <div class="traffic-light" aria-label="Traffic light">
+          <span id="greenLight" class="light green active"></span>
+          <span id="amberLight" class="light amber"></span>
+          <span id="redLight" class="light red"></span>
+          </div>
+          <p id="lightHint" class="light-hint">Red means stop zone. Time your brake and stop right on the line.</p>
+        </div>
+        <div class="live-metrics">
+          <div class="metric-box">
+            <small>Speed</small>
+            <p><span id="liveSpeed">0</span> km/h</p>
+          </div>
+          <div class="metric-box">
+            <small>Distance to Line</small>
+            <p><span id="distanceToLine">150.0</span> m</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-wrap">
+        <div id="track" class="track">
+          <div class="lane-mark"></div>
+          <div class="distance-ruler" id="ruler"></div>
+          <div id="goodLine" class="good-line">
+            <span>GOOD START</span>
+          </div>
+          <div id="stopLine" class="stop-line">
+            <span>STOP</span>
+          </div>
+          <div id="zoneEndLine" class="zone-end-line">
+            <span>ZONE END</span>
+          </div>
+          <div id="car" class="car">
+            <div class="car-shadow"></div>
+            <div class="car-body">
+              <span class="window front"></span>
+              <span class="window rear"></span>
+              <span class="side-mirror"></span>
+              <span class="headlight"></span>
+              <span class="tail-light"></span>
+            </div>
+            <span class="wheel wheel-front"></span>
+            <span class="wheel wheel-rear"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button id="startBtn" class="btn start-btn">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7-11-7z" fill="currentColor"/></svg>
+          Start Simulation
+        </button>
+        <button id="brakeBtn" class="btn brake-btn" disabled>
+          <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          Brake
+        </button>
+        <button id="resetBtn" class="btn ghost-btn">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reset
+        </button>
+      </div>
+      <p id="statusMessage" class="status-message">Set your parameters and press Start Simulation.</p>
+    </section>
+
+    <section class="panel analysis-card">
+      <header class="analysis-head">
+        <div class="analysis-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 8v4m0 4h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2>Physics Analysis</h2>
+          <p>Performance and computed braking metrics</p>
+        </div>
+        <button id="toggleAnalysisBtn" class="explain-btn" type="button">Hide Analysis</button>
+        <button id="showLegendBtn" class="explain-btn" type="button">Legend</button>
+        <button id="showExplainBtn" class="explain-btn" type="button">Show Explanation</button>
+      </header>
+
+      <div class="analysis-grid">
+        <article class="analysis-box">
+          <h3>Your Performance</h3>
+          <div class="rows">
+            <div class="row"><span>Target Reaction Time</span><strong id="targetReaction">--</strong></div>
+            <div class="row"><span>Your Reaction Time</span><strong id="yourReaction">--</strong></div>
+            <div class="row"><span>Stopping Position</span><strong id="stoppingPosition">--</strong></div>
+            <div class="row"><span>Accuracy</span><strong id="accuracy">--</strong></div>
+            <div class="row"><span>Result</span><strong id="resultTag">--</strong></div>
+          </div>
+        </article>
+        <article class="analysis-box">
+          <h3>Physics Calculations</h3>
+          <div class="rows">
+            <div class="row"><span>Initial Kinetic Energy</span><strong id="kineticEnergy">--</strong></div>
+            <div class="row"><span>Braking Force</span><strong id="brakingForce">--</strong></div>
+            <div class="row"><span>Minimum Braking Distance</span><strong id="minDistance">--</strong></div>
+            <div class="row"><span>Work Done by Brakes</span><strong id="workDone">--</strong></div>
+            <div class="row"><span>Stop Error from Line</span><strong id="stopError">--</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="explainModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <div class="modal-head">
+        <h3 id="modalTitle">How It Works</h3>
+        <button id="closeExplainBtn" class="modal-close" type="button" aria-label="Close explanation">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="explainBody" class="modal-body"></div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
